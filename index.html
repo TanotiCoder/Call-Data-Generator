@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Lead Data Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.875rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.75rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1.125rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-group .hint {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .info-box {
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-box h3 {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+        }
+
+        .info-box ul {
+            list-style: none;
+        }
+
+        .info-box li {
+            display: flex;
+            align-items: center;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-box li::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #4f46e5;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .btn {
+            width: 100%;
+            background: #4f46e5;
+            color: white;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1.125rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #4338ca;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .note {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            color: #166534;
+        }
+
+        .note strong {
+            font-weight: 600;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .spinning {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>Call Lead Data Generator</h1>
+                <p>Generate realistic dummy data for Call Lead records</p>
+            </div>
+
+            <div class="form-group">
+                <label>Number of Rows to Generate</label>
+                <input type="number" id="rowCount" value="1000" min="1" max="10000">
+                <p class="hint">Maximum: 10,000 rows</p>
+            </div>
+
+            <div class="info-box">
+                <h3>Data Includes:</h3>
+                <ul>
+                    <li>Customer information (Name, Phone, Email, SSN)</li>
+                    <li>Address details (Street, State, Zip)</li>
+                    <li>Service provider & billing info</li>
+                    <li>Call disposition & remarks</li>
+                    <li>Callback schedules (when applicable)</li>
+                </ul>
+            </div>
+
+            <button id="generateBtn" class="btn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                Generate & Download CSV
+            </button>
+
+            <div class="note">
+                <strong>✓ Fixed:</strong> File will be downloaded as comma-separated CSV, ready for Frappe import!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firstNames = ['Robert', 'Maria', 'James', 'Linda', 'David', 'Patricia', 'Michael', 'Jennifer', 'Christopher', 'Sarah', 'Daniel', 'Elizabeth', 'Matthew', 'Nancy', 'Joshua', 'Betty', 'Ryan', 'Dorothy', 'Kevin', 'Lisa', 'William', 'Barbara', 'Richard', 'Susan', 'Thomas', 'Karen', 'Charles', 'Jessica', 'Joseph', 'Ashley', 'Brian', 'Emily', 'Steven', 'Michelle', 'Andrew', 'Amanda', 'Kenneth', 'Melissa', 'George', 'Deborah'];
+        
+        const lastNames = ['Johnson', 'Garcia', 'Wilson', 'Martinez', 'Brown', 'Davis', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'White', 'Harris', 'Martin', 'Thompson', 'Robinson', 'Clark', 'Rodriguez', 'Lee', 'Walker', 'Hall', 'Allen', 'Young', 'King', 'Wright', 'Lopez', 'Hill', 'Scott', 'Green', 'Adams', 'Baker', 'Nelson', 'Carter', 'Mitchell', 'Perez', 'Roberts', 'Turner', 'Phillips', 'Campbell', 'Parker'];
+
+        const streets = ['Oak', 'Pine', 'Maple', 'Elm', 'Cedar', 'Birch', 'Spruce', 'Willow', 'Ash', 'Cherry', 'Walnut', 'Hickory', 'Poplar', 'Sycamore', 'Redwood', 'Cypress', 'Magnolia', 'Dogwood', 'Beech', 'Palm'];
+        
+        const streetTypes = ['Street', 'Avenue', 'Drive', 'Lane', 'Road', 'Court', 'Place', 'Boulevard'];
+
+        const states = ['California', 'Texas', 'Florida', 'New York', 'Illinois', 'Washington', 'Arizona', 'Ohio', 'Michigan', 'Georgia', 'Colorado', 'Virginia', 'Nevada', 'Oregon', 'Minnesota', 'Louisiana', 'Tennessee', 'Alabama', 'Kentucky', 'South Carolina', 'Kansas', 'Missouri', 'Iowa', 'Arkansas', 'Mississippi'];
+
+        const houseTypes = ['SFH - RENT', 'SFH OWNER', 'APT RENT', 'APT OWNER'];
+
+        const providers = ['Xfinity', 'Spectrum', 'Optimum', 'Verizon Fios', 'At&t Directv', 'Century Link', 'Cox', 'Mediacom', 'Others', 'Frontier', 'DTV'];
+
+        const portals = ['Jai Paypal QB BILLING', 'LUDHIANA TV INT', 'QB ECHEQUE', 'LDH (Cable Service)', 'Ludhiana TV INT SERVICE', 'PAYPAL SERIUSXFM', 'PAYPAL TV INT', 'MERCHANT INTUITS PRO', 'MERCHANT SHS', 'LDH PAYPAL DIGITAL', 'USMERCHANT RS LLC'];
+
+        const dispositions = ['Call Back', 'Sale', 'Sales in process', 'Denied Payment', 'Drop Call', 'Blank Call', 'Hang Up', 'Not Applicable', 'Language Barrier', 'Wrong Number', 'Transfer', 'Dispute'];
+
+        const reasons = ['Software Update', 'Technician Visit', 'New Services', 'Cancellation', 'Service Pause', 'Protection Plan', 'Bill Payment', 'Bill Package'];
+
+        const remarks = [
+            'Customer satisfied with package',
+            'Will call back tomorrow',
+            'Purchased premium package',
+            'Needs to check with spouse',
+            'Unlimited data package sold',
+            'Will discuss on Monday',
+            'Senior discount applied',
+            'Will retry payment later',
+            'Premium package sold',
+            'Needs coverage verification',
+            'Corporate discount applied',
+            'Multi-line discount given',
+            'Student discount provided',
+            'Waiting for credit approval',
+            'VIP customer sale completed',
+            'International calling added',
+            'Transferred to supervisor',
+            'Need Spanish speaker',
+            'Customer disputed charges',
+            'Silent call received'
+        ];
+
+        const callbackNotes = [
+            'Customer requested callback to discuss family plan',
+            'Follow up on family discount eligibility',
+            'Customer wants to review contract terms',
+            'Send coverage details via email first',
+            'Discuss device upgrade options',
+            'Credit check results pending',
+            'Only available on weekends',
+            'Assign to Spanish-speaking agent'
+        ];
+
+
+        const agents = [
+            { name: '1A', email: 'a1@ops.com' },
+            { name: '2A', email: 'a2@ops.com' },
+            { name: '3A', email: 'a3@ops.com' },
+        ];
+
+        function random(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function randomNumber(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateSSN() {
+            return `${randomNumber(100, 999)}-${randomNumber(10, 99)}-${randomNumber(1000, 9999)}`;
+        }
+
+        function generatePhone() {
+            return `555-${String(randomNumber(100, 9999)).padStart(4, '0')}`;
+        }
+
+        function generateZip() {
+            return String(randomNumber(10000, 99999));
+        }
+
+        function generateEmail(firstName, lastName) {
+            return `${firstName.toLowerCase()}.${lastName.toLowerCase().charAt(0)}@email.com`;
+        }
+
+        function generateAddress() {
+            return `${randomNumber(100, 999)} ${random(streets)} ${random(streetTypes)}`;
+        }
+
+        function generateDate(daysAhead) {
+            const date = new Date('2026-01-22');
+            date.setDate(date.getDate() + daysAhead);
+            return date.toISOString().split('T')[0];
+        }
+
+        function generateTime() {
+            const hours = randomNumber(9, 17);
+            const minutes = random(['00', '15', '30', '45']);
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const displayHour = hours > 12 ? hours - 12 : hours;
+            return `${displayHour}:${minutes}:00 ${period}`;
+        }
+
+        function escapeCSV(value) {
+            if (value === null || value === undefined) return '';
+            const str = String(value);
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        }
+
+        function generateData(rowCount) {
+            const data = [];
+            
+            for (let i = 1; i <= rowCount; i++) {
+                const firstName = random(firstNames);
+                const lastName = random(lastNames);
+                const disposition = random(dispositions);
+                const agent = random(agents);
+                const needsCallback = ['Call Back', 'Sales in process'].includes(disposition);
+                
+                let amount = 0;
+                let reason = '';
+                let remark = '';
+                
+                if (disposition === 'Sale') {
+                    amount = randomNumber(800, 2500);
+                    reason = 'Bill Payment';
+                    remark = random(remarks.filter(r => r.includes('sold') || r.includes('discount') || r.includes('package')));
+                } else if (disposition === 'Sales in process') {
+                    amount = 0;
+                    reason = 'Bill Package';
+                    remark = random(remarks.filter(r => r.includes('Needs') || r.includes('Waiting')));
+                } else if (disposition === 'Call Back') {
+                    amount = 0;
+                    remark = random(remarks.filter(r => r.includes('call') || r.includes('discuss')));
+                } else if (disposition === 'Denied Payment') {
+                    amount = 0;
+                    reason = 'Software Update';
+                    remark = 'Will retry payment later';
+                } else if (['Drop Call', 'Blank Call', 'Hang Up'].includes(disposition)) {
+                    amount = 0;
+                    reason = disposition === 'Drop Call' ? 'Network issue' : 'Customer disconnected';
+                    remark = disposition === 'Blank Call' ? 'Silent call received' : 'Call dropped immediately';
+                } else if (disposition === 'Wrong Number') {
+                    amount = 0;
+                    reason = 'Technician Visit';
+                    remark = 'Number belongs to someone else';
+                } else if (disposition === 'Language Barrier') {
+                    amount = 0;
+                    reason = 'New Services';
+                    remark = 'Need Spanish speaker';
+                } else if (disposition === 'Dispute') {
+                    amount = randomNumber(800, 2500);
+                    reason = 'Cancellation';
+                    remark = 'Customer disputed charges';
+                } else if (disposition === 'Transfer') {
+                    amount = 0;
+                    reason = 'Protection Plan';
+                    remark = 'Transferred to supervisor';
+                }
+
+                const row = {
+                    id: ``,
+                    customerName: `${firstName} ${lastName}`,
+                    phone: generatePhone(),
+                    ssn: generateSSN(),
+                    disposition: disposition,
+                    email: generateEmail(firstName, lastName),
+                    typeOfHouse: random(houseTypes),
+                    address: generateAddress(),
+                    state: random(states),
+                    zip: generateZip(),
+                    provider: random(providers),
+                    portal: random(portals),
+                    cardNumber: `ACC-${1000 + i}`,
+                    amount: amount,
+                    reason: reason,
+                    remark: remark,
+                    creatorName: agent.name,
+                    creatorEmail: agent.email,
+                    callbackId: needsCallback ? `CB-${String(i).padStart(3, '0')}` : '',
+                    callbackDate: needsCallback ? generateDate(randomNumber(1, 5)) : '',
+                    callbackTime: needsCallback ? generateTime() : '',
+                    callbackNotes: needsCallback ? random(callbackNotes) : ''
+                };
+                
+                data.push(row);
+            }
+            
+            return data;
+        }
+
+        function downloadCSV(data, rowCount) {
+            const headers = [
+                'ID', 'Customer Name', 'Phone Number', 'SSN', 'Disposition', 'Email Address',
+                'Type of House', 'Street Address', 'State', 'Zip Code', 'Service Provider',
+                'Portal Source', 'Card Number', 'Amount', 'Reason (If any)',
+                'Agent Remarks', 'Legacy Creator Name', 'Legacy Creator Email',
+                'ID (Call Back Entries)', 'Next Call Date (Call Back Entries)',
+                'Next Call Time (Call Back Entries)', 'Notes (Call Back Entries)'
+            ];
+
+            const csvContent = [
+                headers.map(escapeCSV).join(','),
+                ...data.map(row => [
+                    row.id,
+                    row.customerName,
+                    row.phone,
+                    row.ssn,
+                    row.disposition,
+                    row.email,
+                    row.typeOfHouse,
+                    row.address,
+                    row.state,
+                    row.zip,
+                    row.provider,
+                    row.portal,
+                    row.cardNumber,
+                    row.amount,
+                    row.reason,
+                    row.remark,
+                    row.creatorName,
+                    row.creatorEmail,
+                    row.callbackId,
+                    row.callbackDate,
+                    row.callbackTime,
+                    row.callbackNotes
+                ].map(escapeCSV).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `call_leads_${rowCount}_rows.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        const rowCountInput = document.getElementById('rowCount');
+        const generateBtn = document.getElementById('generateBtn');
+
+        rowCountInput.addEventListener('input', function() {
+            let value = parseInt(this.value) || 1;
+            if (value < 1) value = 1;
+            if (value > 10000) value = 10000;
+            this.value = value;
+        });
+
+        generateBtn.addEventListener('click', function() {
+            const rowCount = parseInt(rowCountInput.value) || 1000;
+            
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = `
+                <svg class="spinning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Generating...
+            `;
+
+            setTimeout(() => {
+                const data = generateData(rowCount);
+                downloadCSV(data, rowCount);
+                
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = `
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Generate & Download CSV
+                `;
+            }, 100);
+        });
+    </script>
+</body>
+</html>
