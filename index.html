@@ -19,7 +19,7 @@
         }
 
         .container {
-            max-width: 600px;
+            max-width: 650px;
             margin: 0 auto;
         }
 
@@ -98,7 +98,7 @@
 
         .info-box li {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             font-size: 0.875rem;
             color: #6b7280;
             margin-bottom: 0.5rem;
@@ -110,7 +110,9 @@
             height: 8px;
             background: #4f46e5;
             border-radius: 50%;
-            margin-right: 0.5rem;
+            margin-right: 0.75rem;
+            margin-top: 0.35rem;
+            flex-shrink: 0;
         }
 
         .btn {
@@ -175,7 +177,7 @@
         <div class="card">
             <div class="header">
                 <h1>Call Lead Data Generator</h1>
-                <p>Generate realistic dummy data for Call Lead records</p>
+                <p>Generate realistic dummy data matched to new Frappe DocType</p>
             </div>
 
             <div class="form-group">
@@ -185,13 +187,13 @@
             </div>
 
             <div class="info-box">
-                <h3>Data Includes:</h3>
+                <h3>Data Now Includes (Updated!):</h3>
                 <ul>
-                    <li>Customer information (Name, Phone, Email, SSN)</li>
-                    <li>Address details (Street, State, Zip)</li>
-                    <li>Service provider & billing info</li>
-                    <li>Call disposition & remarks</li>
-                    <li>Callback schedules (when applicable)</li>
+                    <li><strong>Basic Info:</strong> Name, Phone, Alternate Phone, Email, SSN, DOB, House Type</li>
+                    <li><strong>Address Details:</strong> Street, City, State, Zip</li>
+                    <li><strong>Service & Billing:</strong> Provider, Portal, Bank A/C, Routing No, Card Details (Name, No, CVV, Expiry)</li>
+                    <li><strong>Call Outcome:</strong> Dispositions (Including Refund), Reason, Amount, Remarks</li>
+                    <li><strong>Audit & Reminders:</strong> Legacy Creator info, mapped "Reminder" table columns</li>
                 </ul>
             </div>
 
@@ -203,30 +205,26 @@
             </button>
 
             <div class="note">
-                <strong>✓ Fixed:</strong> File will be downloaded as comma-separated CSV, ready for Frappe import!
+                <strong>✓ Aligned:</strong> CSV headers exactly match DocType Labels (Customer Name, Alternate Number, Reminder table mappings etc.) for Frappe Import!
             </div>
         </div>
     </div>
 
     <script>
-        const firstNames = ['Robert', 'Maria', 'James', 'Linda', 'David', 'Patricia', 'Michael', 'Jennifer', 'Christopher', 'Sarah', 'Daniel', 'Elizabeth', 'Matthew', 'Nancy', 'Joshua', 'Betty', 'Ryan', 'Dorothy', 'Kevin', 'Lisa', 'William', 'Barbara', 'Richard', 'Susan', 'Thomas', 'Karen', 'Charles', 'Jessica', 'Joseph', 'Ashley', 'Brian', 'Emily', 'Steven', 'Michelle', 'Andrew', 'Amanda', 'Kenneth', 'Melissa', 'George', 'Deborah'];
-        
-        const lastNames = ['Johnson', 'Garcia', 'Wilson', 'Martinez', 'Brown', 'Davis', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'White', 'Harris', 'Martin', 'Thompson', 'Robinson', 'Clark', 'Rodriguez', 'Lee', 'Walker', 'Hall', 'Allen', 'Young', 'King', 'Wright', 'Lopez', 'Hill', 'Scott', 'Green', 'Adams', 'Baker', 'Nelson', 'Carter', 'Mitchell', 'Perez', 'Roberts', 'Turner', 'Phillips', 'Campbell', 'Parker'];
+        const firstNames = ['Robert', 'Maria', 'James', 'Linda', 'David', 'Patricia', 'Michael', 'Jennifer', 'Christopher', 'Sarah', 'Daniel', 'Elizabeth', 'Matthew', 'Nancy', 'Joshua', 'Betty', 'Ryan', 'Dorothy', 'Kevin', 'Lisa', 'William', 'Barbara', 'Richard', 'Susan', 'Thomas', 'Karen', 'Charles', 'Jessica', 'Joseph', 'Ashley'];
+        const lastNames = ['Johnson', 'Garcia', 'Wilson', 'Martinez', 'Brown', 'Davis', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'White', 'Harris', 'Martin', 'Thompson', 'Robinson', 'Clark', 'Rodriguez', 'Lee', 'Walker', 'Hall', 'Allen', 'Young', 'King', 'Wright'];
 
-        const streets = ['Oak', 'Pine', 'Maple', 'Elm', 'Cedar', 'Birch', 'Spruce', 'Willow', 'Ash', 'Cherry', 'Walnut', 'Hickory', 'Poplar', 'Sycamore', 'Redwood', 'Cypress', 'Magnolia', 'Dogwood', 'Beech', 'Palm'];
-        
+        const streets = ['Oak', 'Pine', 'Maple', 'Elm', 'Cedar', 'Birch', 'Spruce', 'Willow', 'Ash', 'Cherry', 'Walnut', 'Hickory', 'Poplar', 'Sycamore', 'Redwood'];
         const streetTypes = ['Street', 'Avenue', 'Drive', 'Lane', 'Road', 'Court', 'Place', 'Boulevard'];
-
-        const states = ['California', 'Texas', 'Florida', 'New York', 'Illinois', 'Washington', 'Arizona', 'Ohio', 'Michigan', 'Georgia', 'Colorado', 'Virginia', 'Nevada', 'Oregon', 'Minnesota', 'Louisiana', 'Tennessee', 'Alabama', 'Kentucky', 'South Carolina', 'Kansas', 'Missouri', 'Iowa', 'Arkansas', 'Mississippi'];
+        const cities = ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'Philadelphia', 'San Antonio', 'San Diego', 'Dallas', 'San Jose', 'Austin', 'Jacksonville', 'Fort Worth', 'Columbus', 'Indianapolis', 'Charlotte', 'Seattle', 'Denver', 'Washington', 'Boston'];
+        const states = ['California', 'Texas', 'Florida', 'New York', 'Illinois', 'Washington', 'Arizona', 'Ohio', 'Michigan', 'Georgia', 'Colorado', 'Virginia', 'Nevada', 'Oregon', 'Minnesota'];
 
         const houseTypes = ['SFH - RENT', 'SFH OWNER', 'APT RENT', 'APT OWNER'];
-
         const providers = ['Xfinity', 'Spectrum', 'Optimum', 'Verizon Fios', 'At&t Directv', 'Century Link', 'Cox', 'Mediacom', 'Others', 'Frontier', 'DTV'];
-
         const portals = ['Jai Paypal QB BILLING', 'LUDHIANA TV INT', 'QB ECHEQUE', 'LDH (Cable Service)', 'Ludhiana TV INT SERVICE', 'PAYPAL SERIUSXFM', 'PAYPAL TV INT', 'MERCHANT INTUITS PRO', 'MERCHANT SHS', 'LDH PAYPAL DIGITAL', 'USMERCHANT RS LLC'];
-
-        const dispositions = ['Call Back', 'Sale', 'Sales in process', 'Denied Payment', 'Drop Call', 'Blank Call', 'Hang Up', 'Not Applicable', 'Language Barrier', 'Wrong Number', 'Transfer', 'Dispute'];
-
+        
+        // Updated dispositions and reasons based on new DocType
+        const dispositions = ['Call Back', 'Sale', 'Sales in process', 'Denied Payment', 'Drop Call', 'Blank Call', 'Hang Up', 'Not Applicable', 'Refund', 'Language Barrier', 'Wrong Number', 'Transfer', 'Dispute'];
         const reasons = ['Software Update', 'Technician Visit', 'New Services', 'Cancellation', 'Service Pause', 'Protection Plan', 'Bill Payment', 'Bill Package'];
 
         const remarks = [
@@ -240,14 +238,7 @@
             'Will retry payment later',
             'Premium package sold',
             'Needs coverage verification',
-            'Corporate discount applied',
-            'Multi-line discount given',
-            'Student discount provided',
-            'Waiting for credit approval',
-            'VIP customer sale completed',
-            'International calling added',
             'Transferred to supervisor',
-            'Need Spanish speaker',
             'Customer disputed charges',
             'Silent call received'
         ];
@@ -263,11 +254,11 @@
             'Assign to Spanish-speaking agent'
         ];
 
-
         const agents = [
-            { name: '1A', email: 'a1@ops.com' },
-            { name: '2A', email: 'a2@ops.com' },
-            { name: '3A', email: 'a3@ops.com' },
+            { name: '1A', email: 'a1@ugs.com' },
+            { name: '2A', email: 'a2@ugs.com' },
+            { name: '3A', email: 'a3@ugs.com' },
+            { name: '4A', email: 'a4@ugs.com' }
         ];
 
         function random(arr) {
@@ -304,6 +295,13 @@
             return date.toISOString().split('T')[0];
         }
 
+        function generateDOB() {
+            const start = new Date(1950, 0, 1);
+            const end = new Date(2005, 11, 31);
+            const dob = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+            return dob.toISOString().split('T')[0];
+        }
+
         function generateTime() {
             const hours = randomNumber(9, 17);
             const minutes = random(['00', '15', '30', '45']);
@@ -335,63 +333,82 @@
                 let reason = '';
                 let remark = '';
                 
+                // Logic based on Disposition
                 if (disposition === 'Sale') {
                     amount = randomNumber(800, 2500);
-                    reason = 'Bill Payment';
+                    reason = random(reasons);
                     remark = random(remarks.filter(r => r.includes('sold') || r.includes('discount') || r.includes('package')));
                 } else if (disposition === 'Sales in process') {
                     amount = 0;
-                    reason = 'Bill Package';
-                    remark = random(remarks.filter(r => r.includes('Needs') || r.includes('Waiting')));
+                    reason = random(reasons);
+                    remark = 'Needs coverage verification';
                 } else if (disposition === 'Call Back') {
                     amount = 0;
-                    remark = random(remarks.filter(r => r.includes('call') || r.includes('discuss')));
+                    reason = random(reasons);
+                    remark = 'Will call back tomorrow';
                 } else if (disposition === 'Denied Payment') {
                     amount = 0;
-                    reason = 'Software Update';
+                    reason = random(reasons);
                     remark = 'Will retry payment later';
                 } else if (['Drop Call', 'Blank Call', 'Hang Up'].includes(disposition)) {
                     amount = 0;
-                    reason = disposition === 'Drop Call' ? 'Network issue' : 'Customer disconnected';
+                    reason = random(reasons);
                     remark = disposition === 'Blank Call' ? 'Silent call received' : 'Call dropped immediately';
                 } else if (disposition === 'Wrong Number') {
                     amount = 0;
-                    reason = 'Technician Visit';
+                    reason = random(reasons);
                     remark = 'Number belongs to someone else';
                 } else if (disposition === 'Language Barrier') {
                     amount = 0;
-                    reason = 'New Services';
+                    reason = random(reasons);
                     remark = 'Need Spanish speaker';
                 } else if (disposition === 'Dispute') {
                     amount = randomNumber(800, 2500);
-                    reason = 'Cancellation';
+                    reason = random(reasons);
                     remark = 'Customer disputed charges';
                 } else if (disposition === 'Transfer') {
                     amount = 0;
-                    reason = 'Protection Plan';
+                    reason = random(reasons);
                     remark = 'Transferred to supervisor';
+                } else if (disposition === 'Refund') {
+                    amount = randomNumber(100, 500);
+                    reason = 'Cancellation';
+                    remark = 'Processed customer refund for cancellation';
                 }
+
+                const expiryMonth = String(randomNumber(1, 12)).padStart(2, '0');
+                const expiryYear = String(randomNumber(26, 35));
 
                 const row = {
                     id: ``,
                     customerName: `${firstName} ${lastName}`,
                     phone: generatePhone(),
+                    alternatePhone: generatePhone(),
                     ssn: generateSSN(),
-                    disposition: disposition,
-                    email: generateEmail(firstName, lastName),
                     typeOfHouse: random(houseTypes),
+                    email: generateEmail(firstName, lastName),
                     address: generateAddress(),
+                    city: random(cities),
                     state: random(states),
                     zip: generateZip(),
                     provider: random(providers),
                     portal: random(portals),
-                    cardNumber: `ACC-${1000 + i}`,
+                    bankNumber: String(randomNumber(1000000000, 9999999999)),
+                    routingNumber: String(randomNumber(100000000, 999999999)),
+                    dob: generateDOB(),
+                    nameOnCard: `${firstName} ${lastName}`,
+                    cardNumber: `45${randomNumber(10000000000000, 99999999999999)}`,
+                    cvv: String(randomNumber(100, 9999)),
+                    expiryDate: `${expiryMonth}/${expiryYear}`,
                     amount: amount,
+                    disposition: disposition,
                     reason: reason,
                     remark: remark,
                     creatorName: agent.name,
                     creatorEmail: agent.email,
-                    callbackId: needsCallback ? `CB-${String(i).padStart(3, '0')}` : '',
+                    
+                    // Child Table: Reminder (call_back)
+                    callbackId: needsCallback ? `REM-${String(i).padStart(3, '0')}` : '',
                     callbackDate: needsCallback ? generateDate(randomNumber(1, 5)) : '',
                     callbackTime: needsCallback ? generateTime() : '',
                     callbackNotes: needsCallback ? random(callbackNotes) : ''
@@ -404,13 +421,15 @@
         }
 
         function downloadCSV(data, rowCount) {
+            // Using Frappe standard Label names matching your DocType
             const headers = [
-                'ID', 'Customer Name', 'Phone Number', 'SSN', 'Disposition', 'Email Address',
-                'Type of House', 'Street Address', 'State', 'Zip Code', 'Service Provider',
-                'Portal Source', 'Card Number', 'Amount', 'Reason (If any)',
-                'Agent Remarks', 'Legacy Creator Name', 'Legacy Creator Email',
-                'ID (Call Back Entries)', 'Next Call Date (Call Back Entries)',
-                'Next Call Time (Call Back Entries)', 'Notes (Call Back Entries)'
+                'ID', 'Customer Name', 'Phone Number', 'Alternate Number', 'SSN', 
+                'Type of House', 'Email Address', 'Street Address', 'City', 'State', 'Zip Code', 
+                'Service Provider', 'Portal Source', 'Bank Number', 'Routing Number', 
+                'Date of birth', 'Name On Card', 'Card Number', 'CVV', 'Expiry Date', 
+                'Amount', 'Disposition', 'Reason (If any)', 'Agent Remarks', 
+                'Legacy Creator Name', 'Legacy Creator Email',
+                'ID (Reminder)', 'Next Call Date (Reminder)', 'Next Call Time (Reminder)', 'Notes (Reminder)'
             ];
 
             const csvContent = [
@@ -419,17 +438,25 @@
                     row.id,
                     row.customerName,
                     row.phone,
+                    row.alternatePhone,
                     row.ssn,
-                    row.disposition,
-                    row.email,
                     row.typeOfHouse,
+                    row.email,
                     row.address,
+                    row.city,
                     row.state,
                     row.zip,
                     row.provider,
                     row.portal,
+                    row.bankNumber,
+                    row.routingNumber,
+                    row.dob,
+                    row.nameOnCard,
                     row.cardNumber,
+                    row.cvv,
+                    row.expiryDate,
                     row.amount,
+                    row.disposition,
                     row.reason,
                     row.remark,
                     row.creatorName,
